@@ -1,0 +1,19 @@
+# Declarative Automation Bundle: defines the demo's Databricks resources as code.
+# Deploy from the workspace (open this file > Deployments) or with the CLI:
+#   databricks bundle deploy -t dev
+
+bundle:
+  name: fashion_retail_inventory
+
+variables:
+  catalog:
+    description: Unity Catalog catalog holding all layers of the demo (landing, bronze, silver, gold).
+    default: fashion_retail_inventory
+
+include:
+  - resources/*.yml
+
+targets:
+  dev:
+    mode: development
+    default: true

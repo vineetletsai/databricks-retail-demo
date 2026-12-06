@@ -1,0 +1,17 @@
+# The Lakeflow pipeline: bronze -> silver -> gold for the fashion retail demo.
+# Paths are relative to this file (resources/), hence ../pipeline.
+resources:
+  pipelines:
+    fashion_retail_inventory_pipeline:
+      name: fashion_retail_inventory_pipeline
+      catalog: ${var.catalog}
+      schema: bronze                       # default schema; tables use bronze./silver./gold. names
+      serverless: true
+      continuous: false                    # triggered: runs only when started
+      channel: CURRENT
+      root_path: ../pipeline
+      libraries:
+        - glob:
+            include: ../pipeline/transformations/**
+      configuration:
+        landing_root: /Volumes/${var.catalog}/landing/raw
