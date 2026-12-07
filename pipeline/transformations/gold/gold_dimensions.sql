@@ -19,13 +19,22 @@ CREATE OR REFRESH MATERIALIZED VIEW gold.dim_date (
   season_year       INT          COMMENT 'Year in which the season starts. AW 2026 runs from September 2026 to February 2027.',
   season_label      STRING       COMMENT 'Season and year, e.g. AW26 or SS27. Use this to compare one season with another.',
   demand_index      DECIMAL(4,2) COMMENT 'Seasonal demand index for the month: 1.00 = an average month, 1.28 = 28% above average. From the merchandise planning season calendar.',
+  as_of_date        DATE    COMMENT 'The latest data date: the date of the latest stock snapshot. Treat this as "today" for every business question. All relative periods (last 7 days, last 28 days, last 4 weeks, this month) count back from this date, not from the system clock.',
+  days_before_as_of INT     COMMENT 'Days between this date and the as-of date: 0 = the as-of date, 1 = the day before, 27 = 27 days before. Negative = after the as-of date (no data yet).',
+  is_last_7_days    BOOLEAN COMMENT 'True for the 7 days ending on the as-of date (inclusive). Use for "last week" / "last 7 days".',
+  is_last_28_days   BOOLEAN COMMENT 'True for the 28 days ending on the as-of date (inclusive). Use for "last 4 weeks" / "last 28 days" / "recent". Same window as the 28-day sales in inventory_position.',
+  is_complete_week  BOOLEAN COMMENT 'True when the whole Monday-to-Sunday week is on or before the as-of date. Filter on this when comparing weeks, to avoid a partial week.',
+  is_complete_month BOOLEAN COMMENT 'True when the whole calendar month is on or before the as-of date. Filter on this when comparing months; the as-of month is usually partial and must be flagged as such.',
   CONSTRAINT dim_date_pk PRIMARY KEY (calendar_date)
 )
-COMMENT 'Calendar dimension: one row per day from 2024 to 2027, with week (Monday start), month, quarter, fashion season (SS = March-August, AW = September-February) and the seasonal demand index. Join any fact table on its date column to group by week, month or season.'
+COMMENT 'Calendar dimension: one row per day from 2024 to 2027, with week (Monday start), month, quarter, fashion season (SS = March-August, AW = September-February) and the seasonal demand index. Join any fact table on its date column to group by week, month or season. Relative periods (last 7/28 days, complete weeks and months) are anchored on as_of_date, the latest data date, not on the system clock.'
 TBLPROPERTIES ('layer' = 'gold')
 AS
 WITH days AS (
   SELECT explode(sequence(DATE'2024-01-01', DATE'2027-12-31', INTERVAL 1 DAY)) AS d
+),
+as_of AS (
+  SELECT MAX(snapshot_date) AS as_of_date FROM silver.stock_snapshot
 ),
 seasonal_index AS (
   SELECT month_num, demand_index
@@ -50,9 +59,16 @@ SELECT
     CASE WHEN month(days.d) BETWEEN 3 AND 8 THEN 'SS' ELSE 'AW' END,
     right(CAST(CASE WHEN month(days.d) <= 2 THEN year(days.d) - 1 ELSE year(days.d) END AS STRING), 2)
   )                                                        AS season_label,
-  si.demand_index
+  si.demand_index,
+  a.as_of_date,
+  datediff(a.as_of_date, days.d)                                         AS days_before_as_of,
+  datediff(a.as_of_date, days.d) BETWEEN 0 AND 6                         AS is_last_7_days,
+  datediff(a.as_of_date, days.d) BETWEEN 0 AND 27                        AS is_last_28_days,
+  date_add(CAST(date_trunc('WEEK', days.d) AS DATE), 6) <= a.as_of_date  AS is_complete_week,
+  last_day(days.d) <= a.as_of_date                                       AS is_complete_month
 FROM days
-LEFT JOIN seasonal_index si ON si.month_num = month(days.d);
+LEFT JOIN seasonal_index si ON si.month_num = month(days.d)
+CROSS JOIN as_of a;
 
 CREATE OR REFRESH MATERIALIZED VIEW gold.dim_location (
   location_id           STRING        NOT NULL COMMENT 'Location code: S01-S12 for stores, W01 for the distribution centre (DC). Primary key.',
