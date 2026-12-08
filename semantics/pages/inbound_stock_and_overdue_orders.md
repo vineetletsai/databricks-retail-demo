@@ -1,9 +1,9 @@
 ---
 name: Inbound stock and overdue orders
 domain: SiamStrideRetail/SupplyChain
-synonyms: [on order, incoming stock, deliveries, expected arrivals, in transit, open orders]
+synonyms: [on order, incoming stock, deliveries, expected arrivals, in transit, open orders, arriving, due at the DC, expected deliveries]
 description: 'Stock on its way to the DC or to stores, and when an order counts as overdue.'
-related_assets: [fashion_retail_inventory.gold.fct_inbound]
+related_assets: [fashion_retail_inventory.gold.fct_inbound, SiamStrideRetail.Latest data date]
 certification: certified
 ---
 

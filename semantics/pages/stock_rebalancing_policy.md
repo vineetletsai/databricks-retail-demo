@@ -1,9 +1,9 @@
 ---
 name: Stock rebalancing policy
 domain: SiamStrideRetail/SupplyChain
-synonyms: [stock transfer, rebalancing, redistribution, inter-store transfer, replenishment, where to get stock from]
+synonyms: [stock transfer, rebalancing, redistribution, inter-store transfer, replenishment, where to get stock from, send stock to, get stock from, transfer stock]
 description: 'The order in which Siam Stride fills store needs: DC first, then nearby stores, never over-allocating.'
-related_assets: [fashion_retail_inventory.gold.inventory_position, fashion_retail_inventory.gold.dim_location]
+related_assets: [fashion_retail_inventory.gold.inventory_position, fashion_retail_inventory.gold.dim_location, SiamStrideRetail/StoreOperations.Stock status, SiamStrideRetail.Latest data date]
 certification: certified
 ---
 

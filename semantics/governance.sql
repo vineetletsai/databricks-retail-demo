@@ -1,0 +1,15 @@
+-- Domain membership (governed domain tags)
+SET TAG ON TABLE fashion_retail_inventory.gold.dim_date           `SiamStrideRetail`;
+SET TAG ON TABLE fashion_retail_inventory.gold.mv_sales           `SiamStrideRetail/Merchandising`;
+SET TAG ON TABLE fashion_retail_inventory.gold.fct_sales_daily    `SiamStrideRetail/Merchandising`;
+SET TAG ON TABLE fashion_retail_inventory.gold.dim_product        `SiamStrideRetail/Merchandising`;
+SET TAG ON TABLE fashion_retail_inventory.gold.mv_stock_history   `SiamStrideRetail/Merchandising`;
+SET TAG ON TABLE fashion_retail_inventory.gold.mv_stock_history   `SiamStrideRetail/StoreOperations`;
+SET TAG ON TABLE fashion_retail_inventory.gold.mv_inventory       `SiamStrideRetail/StoreOperations`;
+SET TAG ON TABLE fashion_retail_inventory.gold.inventory_position `SiamStrideRetail/StoreOperations`;
+SET TAG ON TABLE fashion_retail_inventory.gold.dim_location       `SiamStrideRetail/StoreOperations`;
+SET TAG ON TABLE fashion_retail_inventory.gold.mv_inventory       `SiamStrideRetail/SupplyChain`;
+SET TAG ON TABLE fashion_retail_inventory.gold.inventory_position `SiamStrideRetail/SupplyChain`;
+SET TAG ON TABLE fashion_retail_inventory.gold.dim_location       `SiamStrideRetail/SupplyChain`;
+SET TAG ON TABLE fashion_retail_inventory.gold.fct_inbound        `SiamStrideRetail/SupplyChain`;
+SET TAG ON TABLE fashion_retail_inventory.gold.fct_stock_snapshot `SiamStrideRetail/SupplyChain`;

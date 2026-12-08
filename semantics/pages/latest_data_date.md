@@ -1,7 +1,7 @@
 ---
 name: Latest data date
 domain: SiamStrideRetail
-synonyms: [today, now, current, as-of date, latest date, data date]
+synonyms: [today, now, current, as-of date, latest date, data date, last month, previous month, last week, last 4 weeks, last 28 days, next 2 weeks, recent, this month, year to date]
 description: '"Today" in Siam Stride data means the latest data date, not the calendar date.'
 related_assets: [fashion_retail_inventory.gold.dim_date]
 certification: certified

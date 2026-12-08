@@ -132,6 +132,9 @@ allocated AS (
 )
 SELECT l.location_name   AS send_from,
        l.location_type,
+       CASE MIN(a.priority) WHEN 0 THEN 'DC (first source)'
+                            WHEN 1 THEN 'Same delivery route'
+                            ELSE        'Other store with surplus' END AS source_rule,
        COUNT(*)          AS skus,
        SUM(a.send_qty)   AS pairs_to_send
 FROM allocated a
@@ -214,6 +217,9 @@ allocated AS (
 )
 SELECT l.location_name   AS send_from,
        l.location_type,
+       CASE MIN(a.priority) WHEN 0 THEN 'DC (first source)'
+                            WHEN 1 THEN 'Same delivery route'
+                            ELSE        'Other store with surplus' END AS source_rule,
        COUNT(*)          AS skus,
        SUM(a.send_qty)   AS pairs_to_send
 FROM allocated a
