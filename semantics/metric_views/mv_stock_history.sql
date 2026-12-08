@@ -97,8 +97,7 @@ measures:
   - name: stockout_sku_weeks
     expr: COUNT_IF(is_in_range_plan AND is_out_of_stock)
     display_name: Stockout SKU-weeks
-    comment: "Number of (SKU, location, week) combinations that were in the range plan but had zero pairs on hand at the weekly count."
-    synonyms: ["times out of stock"]
+    comment: "Building block for Stockout frequency: the number of (SKU, location, week) combinations that were in the range plan but had zero pairs. Do NOT use it to compare sizes, stores or categories - their range sizes differ. To answer 'how often' or 'most often', use Stockout frequency."
   - name: stockout_frequency
     expr: MEASURE(stockout_sku_weeks) / NULLIF(MEASURE(ranged_sku_weeks), 0)
     display_name: Stockout frequency

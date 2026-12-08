@@ -25,6 +25,8 @@ CREATE OR REFRESH MATERIALIZED VIEW gold.dim_date (
   is_last_28_days   BOOLEAN COMMENT 'True for the 28 days ending on the as-of date (inclusive). Use for "last 4 weeks" / "last 28 days" / "recent". Same window as the 28-day sales in inventory_position.',
   is_complete_week  BOOLEAN COMMENT 'True when the whole Monday-to-Sunday week is on or before the as-of date. Filter on this when comparing weeks, to avoid a partial week.',
   is_complete_month BOOLEAN COMMENT 'True when the whole calendar month is on or before the as-of date. Filter on this when comparing months; the as-of month is usually partial and must be flagged as such.',
+  is_last_complete_week  BOOLEAN COMMENT 'True for the 7 days of the latest COMPLETE Monday-to-Sunday week before the as-of date. Use this for "last week" and "previous week".',
+  is_last_complete_month BOOLEAN COMMENT 'True for the days of the latest COMPLETE calendar month before the as-of date. Use this for "last month" and "previous month" - never all complete months.',
   CONSTRAINT dim_date_pk PRIMARY KEY (calendar_date)
 )
 COMMENT 'Calendar dimension: one row per day from 2024 to 2027, with week (Monday start), month, quarter, fashion season (SS = March-August, AW = September-February) and the seasonal demand index. Join any fact table on its date column to group by week, month or season. Relative periods (last 7/28 days, complete weeks and months) are anchored on as_of_date, the latest data date, not on the system clock.'
@@ -34,7 +36,10 @@ WITH days AS (
   SELECT explode(sequence(DATE'2024-01-01', DATE'2027-12-31', INTERVAL 1 DAY)) AS d
 ),
 as_of AS (
-  SELECT MAX(snapshot_date) AS as_of_date FROM silver.stock_snapshot
+  SELECT as_of_date,
+         add_months(CAST(date_trunc('MONTH', date_add(as_of_date, 1)) AS DATE), -1) AS last_complete_month_start,
+         date_sub(CAST(date_trunc('WEEK',  date_add(as_of_date, 1)) AS DATE), 7)    AS last_complete_week_start
+  FROM (SELECT MAX(snapshot_date) AS as_of_date FROM silver.stock_snapshot)
 ),
 seasonal_index AS (
   SELECT month_num, demand_index
@@ -65,7 +70,9 @@ SELECT
   datediff(a.as_of_date, days.d) BETWEEN 0 AND 6                         AS is_last_7_days,
   datediff(a.as_of_date, days.d) BETWEEN 0 AND 27                        AS is_last_28_days,
   date_add(CAST(date_trunc('WEEK', days.d) AS DATE), 6) <= a.as_of_date  AS is_complete_week,
-  last_day(days.d) <= a.as_of_date                                       AS is_complete_month
+  last_day(days.d) <= a.as_of_date                                       AS is_complete_month,
+  CAST(date_trunc('WEEK',  days.d) AS DATE) = a.last_complete_week_start   AS is_last_complete_week,
+  CAST(date_trunc('MONTH', days.d) AS DATE) = a.last_complete_month_start  AS is_last_complete_month
 FROM days
 LEFT JOIN seasonal_index si ON si.month_num = month(days.d)
 CROSS JOIN as_of a;

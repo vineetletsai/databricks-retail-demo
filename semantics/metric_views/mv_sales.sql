@@ -47,11 +47,21 @@ dimensions:
   - name: is_last_7_days
     expr: calendar.is_last_7_days
     display_name: Last 7 days
-    comment: "True for the 7 days ending on the latest data date. Use for 'last week' or 'last 7 days'."
+    comment: "Rolling 7 days ending on the latest data date. Use only for 'last 7 days'. For 'last week' use Last complete week."
   - name: is_last_28_days
     expr: calendar.is_last_28_days
     display_name: Last 28 days
-    comment: "True for the 28 days ending on the latest data date. Use for 'last 4 weeks', 'last 28 days', 'recent' or 'last month' when a rolling month is meant."
+    comment: "Rolling 28 days ending on the latest data date. Use for 'last 4 weeks', 'last 28 days' or 'recent'. For 'last month' use Last complete month."
+  - name: is_last_complete_week
+    expr: calendar.is_last_complete_week
+    display_name: Last complete week
+    comment: "The latest complete Monday-to-Sunday week before the latest data date. Use this for 'last week'."
+    synonyms: ["last week", "previous week"]
+  - name: is_last_complete_month
+    expr: calendar.is_last_complete_month
+    display_name: Last complete month
+    comment: "The latest complete calendar month before the latest data date. Use this for 'last month' - one month only, never all complete months."
+    synonyms: ["last month", "previous month"]
   - name: is_complete_week
     expr: calendar.is_complete_week
     display_name: Complete week
