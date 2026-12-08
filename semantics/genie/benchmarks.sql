@@ -139,3 +139,85 @@ JOIN fashion_retail_inventory.gold.dim_location l ON l.location_id = a.donor_id
 WHERE a.send_qty > 0
 GROUP BY ALL
 ORDER BY MIN(a.priority), pairs_to_send DESC;
+
+
+
+-- =====================================================================
+-- HELD-OUT benchmarks: same patterns as the example queries, but with
+-- different wording and values. They test whether Genie generalises the
+-- examples instead of copying them. Never add these as examples.
+-- =====================================================================
+
+-- H1. What is on order for the warehouse over the next week?
+WITH a AS (
+  SELECT MAX(as_of_date) AS as_of FROM fashion_retail_inventory.gold.dim_date
+)
+SELECT CASE WHEN i.expected_date < a.as_of THEN 'Overdue'
+            ELSE 'Due in next 7 days' END  AS arrival_status,
+       COUNT(DISTINCT i.source_ref)        AS orders,
+       SUM(i.open_qty)                     AS pairs
+FROM fashion_retail_inventory.gold.fct_inbound i
+JOIN fashion_retail_inventory.gold.dim_location l ON l.location_id = i.location_id
+CROSS JOIN a
+WHERE l.location_type = 'DC'
+  AND i.expected_date <= date_add(a.as_of, 7)
+GROUP BY ALL
+ORDER BY arrival_status DESC;
+
+-- H2. Sales per square foot by store grade
+WITH store_sales AS (
+  SELECT store_id, store_grade, MEASURE(net_sales) AS net_sales
+  FROM fashion_retail_inventory.gold.mv_sales
+  WHERE is_last_28_days
+  GROUP BY ALL
+)
+SELECT s.store_grade,
+       COUNT(*)                                               AS stores,
+       ROUND(SUM(s.net_sales) / SUM(l.selling_area_sqft), 2)  AS net_sales_per_sqft_28d
+FROM store_sales s
+JOIN fashion_retail_inventory.gold.dim_location l ON l.location_id = s.store_id
+GROUP BY s.store_grade
+ORDER BY s.store_grade;
+
+-- H3. Where should Phuket get stock from?
+WITH target AS (
+  SELECT location_id, route_id
+  FROM fashion_retail_inventory.gold.dim_location
+  WHERE location_name = 'Phuket'
+),
+need AS (
+  SELECT p.sku, p.need_qty
+  FROM fashion_retail_inventory.gold.inventory_position p
+  JOIN target t ON p.location_id = t.location_id
+  WHERE p.need_qty > 0
+),
+donors AS (
+  SELECT p.sku, n.need_qty, p.location_id AS donor_id, p.surplus_qty,
+         CASE WHEN l.location_type = 'DC'  THEN 0
+              WHEN l.route_id = t.route_id THEN 1
+              ELSE 2 END AS priority
+  FROM fashion_retail_inventory.gold.inventory_position p
+  JOIN need n                                       ON n.sku = p.sku
+  JOIN fashion_retail_inventory.gold.dim_location l ON l.location_id = p.location_id
+  CROSS JOIN target t
+  WHERE p.location_id <> t.location_id
+    AND p.surplus_qty > 0
+),
+allocated AS (
+  SELECT *,
+         LEAST(surplus_qty,
+               GREATEST(need_qty - COALESCE(SUM(surplus_qty) OVER (
+                   PARTITION BY sku
+                   ORDER BY priority, surplus_qty DESC, donor_id
+                   ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING), 0), 0)) AS send_qty
+  FROM donors
+)
+SELECT l.location_name   AS send_from,
+       l.location_type,
+       COUNT(*)          AS skus,
+       SUM(a.send_qty)   AS pairs_to_send
+FROM allocated a
+JOIN fashion_retail_inventory.gold.dim_location l ON l.location_id = a.donor_id
+WHERE a.send_qty > 0
+GROUP BY ALL
+ORDER BY MIN(a.priority), pairs_to_send DESC;
