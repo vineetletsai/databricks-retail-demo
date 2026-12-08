@@ -46,9 +46,11 @@ ORDER BY sell_through_28d DESC;
 -- Q6. Which sizes run out most often?
 -- Q6 review 2026-12-08: Genie omits is_store (DC included) -> rates slightly lower,
 --    size ranking identical -> marked Good. Store-scope convention added to instructions.
-SELECT size, MEASURE(stockout_frequency) AS stockout_frequency
+SELECT size,
+       MEASURE(stockout_sku_weeks) AS stockout_sku_weeks,
+       MEASURE(ranged_sku_weeks)   AS ranged_sku_weeks,
+       MEASURE(stockout_frequency) AS stockout_frequency
 FROM fashion_retail_inventory.gold.mv_stock_history
-WHERE is_store
 GROUP BY ALL
 ORDER BY stockout_frequency DESC;
 

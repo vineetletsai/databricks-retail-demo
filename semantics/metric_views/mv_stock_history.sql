@@ -91,17 +91,17 @@ measures:
         type: max
         places: 0
   - name: ranged_sku_weeks
-    expr: COUNT_IF(is_in_range_plan)
-    display_name: Ranged SKU-weeks
-    comment: "Number of (SKU, location, week) combinations where the location was planned to carry the SKU."
+    expr: COUNT_IF(is_in_range_plan) FILTER (WHERE location.is_store)
+    display_name: Ranged SKU-weeks (stores)
+    comment: "Number of (SKU, store, week) combinations where the store was planned to carry the SKU. Stores only: availability is measured where customers buy."
   - name: stockout_sku_weeks
-    expr: COUNT_IF(is_in_range_plan AND is_out_of_stock)
-    display_name: Stockout SKU-weeks
-    comment: "Building block for Stockout frequency: the number of (SKU, location, week) combinations that were in the range plan but had zero pairs. Do NOT use it to compare sizes, stores or categories - their range sizes differ. To answer 'how often' or 'most often', use Stockout frequency."
+    expr: COUNT_IF(is_in_range_plan AND is_out_of_stock) FILTER (WHERE location.is_store)
+    display_name: Stockout SKU-weeks (stores)
+    comment: "Building block for Stockout frequency: the number of (SKU, store, week) combinations that were in the range plan but had zero pairs. Stores only. Do NOT use it on its own to compare sizes, stores or categories - their range sizes differ. To answer 'how often' or 'most often', use Stockout frequency."
   - name: stockout_frequency
     expr: MEASURE(stockout_sku_weeks) / NULLIF(MEASURE(ranged_sku_weeks), 0)
     display_name: Stockout frequency
-    comment: "How often ranged SKUs were out of stock: the share of weekly stock counts at which a SKU the location should carry had zero pairs. A rate, so sizes, stores and categories with different range sizes compare fairly. The answer to 'what runs out most often'. Based on pairs on hand (damaged or reserved pairs are not known historically)."
+    comment: "How often ranged SKUs were out of stock AT STORES: the share of weekly stock counts at which a SKU the store should carry had zero pairs. A rate, so sizes, stores and categories with different range sizes compare fairly. The answer to 'what runs out most often'. Based on pairs on hand (damaged or reserved pairs are not known historically). The DC is excluded."
     synonyms: ["how often out of stock", "historical stockout rate", "out-of-stock frequency", "runs out most often"]
     format:
       type: percentage
