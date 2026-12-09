@@ -105,6 +105,7 @@ dimensions:
     expr: product.category
     display_name: Category
     comment: "Product category: Running, Sneakers, Sandals or School shoes."
+    synonyms: ["product type", "type of shoe", "shoe type"]
   - name: gender
     expr: product.gender
     display_name: Gender
