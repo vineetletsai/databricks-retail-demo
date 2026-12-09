@@ -3,7 +3,7 @@ name: Days of cover
 domain: SiamStrideRetail/StoreOperations
 synonyms: [cover, stock cover, weeks of cover, coverage]
 description: 'How many days the available stock lasts at the recent sales rate.'
-related_assets: [fashion_retail_inventory.gold.mv_inventory]
+related_assets: [fashion_retail_inventory.gold.mv_inventory, SiamStrideRetail/Merchandising.Product category]
 certification: certified
 ---
 

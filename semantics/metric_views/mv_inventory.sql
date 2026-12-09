@@ -174,8 +174,8 @@ measures:
   - name: stockouts
     expr: COUNT_IF(stock_status = 'Stockout')
     display_name: Stockouts
-    comment: "Number of SKU-location combinations that are in the range plan but have nothing available right now."
-    synonyms: ["out of stock", "OOS", "stock-outs"]
+    synonyms: ["stockouts", "most stockouts", "out of stock now", "currently out of stock", "stocked out SKUs"]
+    comment: "Current stockouts: in-range SKUs with zero available stock at the latest data date. Default meaning of 'stockouts' unless the user asks how often or over time."
   - name: stockout_rate
     expr: MEASURE(stockouts) / NULLIF(MEASURE(ranged_skus), 0)
     display_name: Stockout rate

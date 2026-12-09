@@ -3,7 +3,7 @@ name: Excess stock
 domain: SiamStrideRetail/StoreOperations
 synonyms: [overstock, surplus stock, money tied up, capital tied up, dead stock, excess inventory]
 description: 'Store stock beyond what is needed, and the money tied up in it.'
-related_assets: [fashion_retail_inventory.gold.mv_inventory]
+related_assets: [fashion_retail_inventory.gold.mv_inventory, SiamStrideRetail/Merchandising.Product category]
 certification: certified
 ---
 

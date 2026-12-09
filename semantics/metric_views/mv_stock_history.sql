@@ -101,7 +101,7 @@ measures:
   - name: stockout_frequency
     expr: MEASURE(stockout_sku_weeks) / NULLIF(MEASURE(ranged_sku_weeks), 0)
     display_name: Stockout frequency
-    comment: "How often ranged SKUs were out of stock AT STORES: the share of weekly stock counts at which a SKU the store should carry had zero pairs. A rate, so sizes, stores and categories with different range sizes compare fairly. The answer to 'what runs out most often'. Based on pairs on hand (damaged or reserved pairs are not known historically). The DC is excluded."
+    comment: "Historical: share of ranged SKU-weeks out of stock across past snapshots. Use ONLY when the user asks how often, historically, or over time — not for current stockouts."
     synonyms: ["how often out of stock", "historical stockout rate", "out-of-stock frequency", "runs out most often"]
     format:
       type: percentage

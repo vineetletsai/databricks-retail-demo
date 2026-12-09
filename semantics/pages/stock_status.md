@@ -3,7 +3,7 @@ name: Stock status
 domain: SiamStrideRetail/StoreOperations
 synonyms: [stock health, inventory status, stock position]
 description: 'The health of a product''s stock at a location: Stockout, Low, Healthy, Above target, Excess, Dead, Off-range.'
-related_assets: [fashion_retail_inventory.gold.inventory_position, fashion_retail_inventory.gold.mv_inventory]
+related_assets: [fashion_retail_inventory.gold.inventory_position, fashion_retail_inventory.gold.mv_inventory, SiamStrideRetail/Merchandising.Product category]
 certification: certified
 ---
 
