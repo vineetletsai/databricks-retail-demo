@@ -125,7 +125,7 @@ LEFT JOIN silver.route      r USING (location_id);
 CREATE OR REFRESH MATERIALIZED VIEW gold.dim_product (
   sku                      STRING        NOT NULL COMMENT 'Stock keeping unit: one style in one colour and one size, e.g. SST014-WH1-39. Primary key.',
   style_id                 STRING        COMMENT 'Style code, e.g. SST014. A style is one shoe design; it comes in several colours and sizes.',
-  style_name               STRING        COMMENT 'Style name, e.g. Lightweight Running A.',
+  style_name               STRING        COMMENT 'Style name, e.g. Urban Running B. NOT unique: 72 styles share 48 names, because the same name is used for a men and a women style. To rank or count styles, group by style_id.',
   style_colour             STRING        COMMENT 'Style and colour together, e.g. SST014-White. Size curves and size availability are analysed at this level.',
   brand                    STRING        COMMENT 'Brand name. Siam Stride is a fictional brand.',
   gender                   STRING        COMMENT 'Target customer: Men, Women, Kids or Unisex.',

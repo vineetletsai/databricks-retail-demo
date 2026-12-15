@@ -29,7 +29,7 @@ dimensions:
   - name: stock_status
     expr: source.stock_status
     display_name: Stock status
-    comment: "Stock health of a SKU at a location. Stockout = nothing available; Low = below minimum cover (stores 30 days, DC 15); Healthy = within target cover (stores 30-50 days); Above target = above maximum but below 110 days; Excess = 110+ days of cover; Dead = no sale in 60+ days; Off-range = stock of a SKU the store is not planned to carry; Not carried = not in the store's range and no stock."
+    comment: "Stock health of a SKU at a location. Stockout = nothing available; Low = below minimum cover (stores 30 days, DC 15); Healthy = within target cover (stores 30-50 days); Above target = above maximum but below 110 days; Excess = 110+ days of cover; Dead = no sale in 60+ days; Off-range = stock of a SKU the store is not planned to carry; Not carried = not in the store's range and no stock. Excess is a status, not an amount of money: for money tied up in excess stock use the measure excess_stock_value (only the pairs above maximum cover, plus Dead and Off-range stock), never the full stock value of Excess SKUs."
     synonyms: ["stock health", "inventory status"]
   - name: is_in_range_plan
     expr: source.is_in_range_plan
@@ -78,6 +78,7 @@ dimensions:
   - name: style_name
     expr: product.style_name
     display_name: Style
+    comment: "Style name, e.g. Urban Running B. NOT unique: 72 styles share 48 names, because the same name is used for a men and a women style. To rank or count styles, group by style_name together with gender_category; that pair identifies one style."
     synonyms: ["model", "article", "product"]
   - name: category
     expr: product.category

@@ -15,7 +15,8 @@ GROUP BY ALL
 ORDER BY net_sales DESC;
 
 -- Q2. Top 5 styles by units sold in the last 4 weeks
-SELECT style_name, MEASURE(units_sold) AS pairs_sold
+--     Group by style_id: style names repeat across men's and women's styles (fixed 2026-12-15).
+SELECT style_id, style_name, gender_category, MEASURE(units_sold) AS pairs_sold
 FROM fashion_retail_inventory.gold.mv_sales
 WHERE is_last_28_days
 GROUP BY ALL

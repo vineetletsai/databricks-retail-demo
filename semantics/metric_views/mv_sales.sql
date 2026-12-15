@@ -96,10 +96,11 @@ dimensions:
   - name: style_id
     expr: product.style_id
     display_name: Style ID
+    comment: "Style code, e.g. SST014. Unique per style: use it to rank or count styles, because style names repeat across men and women styles."
   - name: style_name
     expr: product.style_name
     display_name: Style
-    comment: "Product style (a model of shoe), across all its colours and sizes."
+    comment: "Style name, e.g. Urban Running B. NOT unique: 72 styles share 48 names, because the same name is used for a men and a women style. To rank or count styles, group by style_id (show style_name and gender_category next to it)."
     synonyms: ["model", "article", "product"]
   - name: category
     expr: product.category
